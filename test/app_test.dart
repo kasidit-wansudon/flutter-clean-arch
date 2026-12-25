@@ -139,6 +139,28 @@ void main() {
     expect(find.text('Demo'), findsNothing);
   });
 
+  testWidgets(
+    'the copy of the last user is gone when the key store lost them',
+    (tester) async {
+      await start(tester);
+      await signIn(tester);
+      store.failures = 1;
+      await start(tester);
+      expect(find.byKey(const Key('sign-in')), findsOneWidget);
+      server.overrides['/api/v1/users/me'] = (503, '{}');
+      await signIn(
+        tester,
+        email: 'other@example.com',
+        password: 'other password',
+      );
+      expect(find.text('Demo'), findsNothing);
+      expect(
+        find.textContaining('The server could not do this'),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('a link opens its page after signing in', (tester) async {
     await start(tester, at: '/name');
     expect(find.byKey(const Key('sign-in')), findsOneWidget);

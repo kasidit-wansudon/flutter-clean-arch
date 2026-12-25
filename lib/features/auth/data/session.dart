@@ -41,13 +41,22 @@ class Session {
 
   /// A key store can lose its key, for example when a phone is restored from a
   /// backup. That is a reason to sign in again, not to be stuck at the start.
+  ///
+  /// Without a session nothing of the last user may stay either. It can still
+  /// be there after such a loss, or when the app was closed while signing out.
   Future<void> restore() async {
+    TokenPair? saved;
     try {
-      _switchTo(await _store.read());
+      saved = await _store.read();
     } on Exception {
-      _switchTo(null);
+      // The same as no session.
     }
-    _become(_tokens == null ? SessionStatus.signedOut : SessionStatus.signedIn);
+    _switchTo(saved);
+    try {
+      if (saved == null) await _onEnd();
+    } finally {
+      _become(saved == null ? SessionStatus.signedOut : SessionStatus.signedIn);
+    }
   }
 
   Future<void> begin(TokenPair tokens) async {
