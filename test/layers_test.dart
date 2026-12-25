@@ -3,7 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Keeps the promise in the name of this repository: a wrong import fails the
-/// build.
+/// tests.
 ///
 /// For each folder, what its files may import. `{f}` is the feature that the
 /// file belongs to, so one feature can never reach into another.
@@ -59,7 +59,7 @@ List<String> violations(String path, String source) {
   if (rules == null) return ['$path is in no known folder'];
 
   final directives = RegExp(
-    r'''^\s*(?:import|export)\s([^;]+);''',
+    r'''^\s*(?:import|export)\b([^;]+);''',
     multiLine: true,
   ).allMatches(source);
   return [
@@ -114,6 +114,8 @@ void main() {
     refuses(domain, "import 'package:flutter/material.dart';");
     refuses(domain, "import '${_own}features/auth/data/session.dart';");
     refuses(domain, 'export "package:dio/dio.dart";');
+    refuses(domain, "import'package:dio/dio.dart';");
+    refuses(domain, "import '../../profile/domain/profile.dart';");
 
     const page = 'features/auth/presentation/x.dart';
     refuses(page, "import '${_own}features/auth/data/session.dart';");

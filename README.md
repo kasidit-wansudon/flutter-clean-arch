@@ -3,7 +3,7 @@
 A starter for Flutter apps that sign in to an API: Clean Architecture with
 BLoC/Cubit, repositories and GetIt. It has three features (sign-in, profile,
 remote config), and the layers are not a promise but a test: a wrong import
-fails the build.
+fails it.
 
 ## Start
 
@@ -58,7 +58,8 @@ directly.
 together wait for one renewal and are then sent once more. This matters because
 servers that rotate refresh tokens end the login when one is used twice. Being
 offline signs nobody out. A sign-out during a renewal is final, and a request
-of the user who left is never repeated as the next one.
+of the user who left is never repeated as the next one. The token is sent to
+the host of the API only.
 
 **Cache** (`core/ttl_cache.dart`). Entries expire but can still be read, marked
 as old. The profile asks the server first and falls back to a copy of up to
@@ -113,6 +114,9 @@ After changing a class with `@JsonSerializable`, run
 - Tokens are in the Keychain or behind the Android Keystore. In a browser they
   can only be as safe as the page itself; for a web app prefer cookies that
   scripts cannot read.
+- In a browser, use one tab. Tabs do not tell each other about a renewal, so the
+  second one sends a refresh token that was used already. The mock server ends
+  the session of both then.
 - The profile copy (name and email) is in a Hive box that is not encrypted. It
   is deleted when the user signs out.
 - Signing out happens on the device. The API above has no endpoint that tells
