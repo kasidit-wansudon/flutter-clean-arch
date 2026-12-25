@@ -18,10 +18,12 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<Result<Profile>> load() async {
     final result = await _request(() => _dio.get<Object?>(_path));
-    if (result case Err(failure: Failure.offline || Failure.server)) {
-      return _saved() ?? result;
-    }
-    return result;
+    // Also when a Wi-Fi login page answers in place of the server. Only who is
+    // no longer signed in must not see the copy.
+    return switch (result) {
+      Ok() || Err(failure: Failure.sessionOver) => result,
+      Err() => _saved() ?? result,
+    };
   }
 
   @override

@@ -47,7 +47,7 @@ class AppLocalizationsEn extends AppLocalizations {
     final intl.DateFormat timeDateFormat = intl.DateFormat.yMMMd(localeName);
     final String timeString = timeDateFormat.format(time);
 
-    return 'No connection. Saved copy from $timeString.';
+    return 'May be out of date. Saved copy from $timeString.';
   }
 
   @override

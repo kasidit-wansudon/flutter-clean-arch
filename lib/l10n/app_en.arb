@@ -11,7 +11,7 @@
   "editName": "Change name",
   "save": "Save",
   "retry": "Try again",
-  "savedCopy": "No connection. Saved copy from {time}.",
+  "savedCopy": "May be out of date. Saved copy from {time}.",
   "@savedCopy": {
     "placeholders": { "time": { "type": "DateTime", "format": "yMMMd", "isCustomDateFormat": "false" } }
   },

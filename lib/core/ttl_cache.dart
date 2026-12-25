@@ -21,6 +21,7 @@ class TtlCache {
   /// left, and [put] drops it.
   CacheTicket ticket() => CacheTicket._(_generation);
 
+  /// A full disk is no error: what could not be saved can still be shown.
   Future<void> put(
     CacheTicket ticket,
     String key,
@@ -29,14 +30,16 @@ class TtlCache {
   }) async {
     if (ticket._generation != _generation) return;
     final saved = _now();
-    await _box.put(
-      key,
-      jsonEncode({
-        'saved': saved.millisecondsSinceEpoch,
-        'until': saved.add(ttl).millisecondsSinceEpoch,
-        'data': data,
-      }),
-    );
+    final entry = jsonEncode({
+      'saved': saved.millisecondsSinceEpoch,
+      'until': saved.add(ttl).millisecondsSinceEpoch,
+      'data': data,
+    });
+    try {
+      await _box.put(key, entry);
+    } on Exception {
+      // The next answer tries again.
+    }
   }
 
   /// Null when there is nothing, or nothing that this version of the app can

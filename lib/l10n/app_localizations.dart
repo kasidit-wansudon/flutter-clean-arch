@@ -167,7 +167,7 @@ abstract class AppLocalizations {
   /// No description provided for @savedCopy.
   ///
   /// In en, this message translates to:
-  /// **'No connection. Saved copy from {time}.'**
+  /// **'May be out of date. Saved copy from {time}.'**
   String savedCopy(DateTime time);
 
   /// No description provided for @failureOffline.

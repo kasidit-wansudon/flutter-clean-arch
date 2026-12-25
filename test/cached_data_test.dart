@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_clean_arch/core/network.dart';
@@ -16,6 +17,12 @@ import 'support.dart';
 
 const me = '/api/v1/users/me';
 const config = '/api/v1/config';
+
+class _FullDisk extends Fake implements Box<String> {
+  @override
+  Future<void> put(Object? key, String value) =>
+      throw const FileSystemException('No space left on device');
+}
 
 void main() {
   late TestClock clock;
@@ -100,9 +107,19 @@ void main() {
         ..offline = false
         ..overrides[me] = (503, '{}');
       expect(await profiles.load(), copy);
+      server.overrides[me] = (200, '<html>Welcome to our Wi-Fi</html>');
+      expect(await profiles.load(), copy);
 
       clock.advance(const Duration(days: 1));
-      expect(await profiles.load(), err(Failure.server));
+      expect(await profiles.load(), err(Failure.unreadable));
+    });
+
+    test('is shown even when the disk is full', () async {
+      profiles = ProfileRepositoryImpl(dio, TtlCache(_FullDisk()));
+      expect(
+        await profiles.load(),
+        ok(const Profile(email: 'ada@example.com', displayName: 'Ada')),
+      );
     });
 
     test('is not shown from the copy when the session is over', () async {

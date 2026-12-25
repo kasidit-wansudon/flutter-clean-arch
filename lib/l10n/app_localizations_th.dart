@@ -47,7 +47,7 @@ class AppLocalizationsTh extends AppLocalizations {
     final intl.DateFormat timeDateFormat = intl.DateFormat.yMMMd(localeName);
     final String timeString = timeDateFormat.format(time);
 
-    return 'ไม่มีการเชื่อมต่อ ข้อมูลนี้บันทึกไว้เมื่อ $timeString';
+    return 'อาจไม่เป็นปัจจุบัน ข้อมูลนี้บันทึกไว้เมื่อ $timeString';
   }
 
   @override
