@@ -95,14 +95,21 @@ The tests run the real app and the real Dio against the server of
 `tool/mock_api.dart`, connected without a socket, with a clock that they move
 themselves.
 
+One more test signs in on a device, with its real key store, disk and network:
+
+```bash
+dart run tool/mock_api.dart --access-seconds 3
+flutter test integration_test -d <device>
+```
+
 After changing a class with `@JsonSerializable`, run
 `dart run build_runner build`. After changing a text, run `flutter gen-l10n`.
 
 ## Limits
 
-- So far this was run in a browser only. The Android and iOS projects are
-  there but were not built yet, and the Keychain and Keystore are covered only
-  by the mock of the plugin.
+- Checked so far in Chrome and on an iOS 26.2 simulator. The Android project is
+  there but was not built yet, so the Keystore is covered only by the mock of
+  the plugin.
 - Tokens are in the Keychain or behind the Android Keystore. In a browser they
   can only be as safe as the page itself; for a web app prefer cookies that
   scripts cannot read.
