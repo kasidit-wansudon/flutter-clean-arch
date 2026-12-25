@@ -1,0 +1,26 @@
+{
+  "@@locale": "en",
+  "appTitle": "Clean arch",
+  "email": "Email",
+  "password": "Password",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "sessionExpired": "Your session has ended. Please sign in again.",
+  "profile": "Profile",
+  "displayName": "Display name",
+  "editName": "Change name",
+  "save": "Save",
+  "retry": "Try again",
+  "savedCopy": "No connection. Saved copy from {time}.",
+  "@savedCopy": {
+    "placeholders": { "time": { "type": "DateTime", "format": "yMMMd", "isCustomDateFormat": "false" } }
+  },
+  "failureOffline": "No connection to the server.",
+  "failureWrongCredentials": "Email or password is wrong.",
+  "failureSessionOver": "You are no longer signed in.",
+  "failureInvalidEmail": "This is not an email address.",
+  "failureEmptyPassword": "Enter your password.",
+  "failureInvalidName": "A name has 1 to 80 characters.",
+  "failureServer": "The server could not do this. Please try later.",
+  "failureUnreadable": "The server sent an answer this app does not understand."
+}
