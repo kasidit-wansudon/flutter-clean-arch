@@ -85,6 +85,16 @@ sign-in and is opened afterwards. Addresses outside the app are ignored.
 
 A `401` from `/auth/refresh` ends the session. No other answer does.
 
+## Android build
+
+```bash
+flutter build apk --debug
+flutter build apk --release
+```
+
+Built with JDK 17 and, from the Android SDK, platform 36, build tools 36.0.0 and
+NDK 28.2.13676358. The files are in `build/app/outputs/flutter-apk/`.
+
 ## Tests
 
 ```bash
@@ -108,9 +118,9 @@ After changing a class with `@JsonSerializable`, run
 
 ## Limits
 
-- Checked so far in Chrome and on an iOS 26.2 simulator. The Android project is
-  there but was not built yet, so the Keystore is covered only by the mock of
-  the plugin.
+- Checked so far in Chrome and on an iOS 26.2 simulator. The Android app was
+  built, as debug and as release APK, but never run on a phone or an emulator,
+  so the Keystore is covered only by the mock of the plugin.
 - Tokens are in the Keychain or behind the Android Keystore. In a browser they
   can only be as safe as the page itself; for a web app prefer cookies that
   scripts cannot read.
