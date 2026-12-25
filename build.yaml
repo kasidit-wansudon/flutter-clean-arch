@@ -1,0 +1,8 @@
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          # checked: a wrong field becomes CheckedFromJsonException, not a TypeError
+          checked: true
+          field_rename: snake
