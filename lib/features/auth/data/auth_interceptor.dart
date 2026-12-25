@@ -1,8 +1,9 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_clean_arch/features/auth/data/session.dart';
 
-/// Signs requests with the access token. When the server rejects it, gets a
-/// new one and sends the request again, once.
+/// Signs requests to the API with the access token, and only those: another host
+/// must not get it. When the server rejects the token, gets a new one and sends
+/// the request again, once.
 ///
 /// Whatever else goes wrong during the renewal, Dio wraps in a [DioException].
 ///
@@ -20,7 +21,8 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
-    final access = _session.access;
+    final api = Uri.parse(_dio.options.baseUrl);
+    final access = options.uri.origin == api.origin ? _session.access : null;
     options.extra[_access] = access;
     if (access != null) {
       options.headers['Authorization'] = 'Bearer ${access.token}';

@@ -239,6 +239,24 @@ void main() {
     expect(session.status, SessionStatus.signedOut);
   });
 
+  test('the token goes to the api and to nobody else', () async {
+    const picture = 'https://cdn.test$me';
+    expireAccessToken();
+    String? sent(Response<Object?>? answer) =>
+        answer!.requestOptions.headers['Authorization'] as String?;
+    expect(sent(await dio.get<Object?>(me)), startsWith('Bearer '));
+    for (final other in [picture, 'https://api.test:8443$me']) {
+      final failed = await dio
+          .get<Object?>(other)
+          .then<DioException?>(
+            (_) => null,
+            onError: (Object e) => e as DioException,
+          );
+      expect(sent(failed!.response), isNull, reason: other);
+    }
+    expect(server.count('200 POST $refresh'), 1);
+  });
+
   test('without a session nothing is signed and nothing renewed', () async {
     await session.end();
     await expectLater(dio.get<Object?>(me), failsWith(401));
