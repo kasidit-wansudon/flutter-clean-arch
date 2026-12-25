@@ -169,6 +169,8 @@ void main() {
       expect(server.log, isEmpty);
       await rename('  Ada   Lovelace ');
       expect(server.log, ['200 PUT $me']);
+      // Characters are counted, not the two units that Dart needs for this one.
+      expect(await rename('\u{1F98A}' * 80), isA<Ok<Profile>>());
     });
   });
 

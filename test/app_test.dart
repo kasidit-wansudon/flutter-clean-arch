@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -160,6 +161,30 @@ void main() {
       );
     },
   );
+
+  testWidgets('answers that come after signing out do no harm', (tester) async {
+    await start(tester);
+    final late = Completer<void>();
+    server.beforeAnswer = (path) async {
+      if (!path.contains('/auth/')) await late.future;
+    };
+    await tester.enterText(find.byKey(const Key('email')), 'demo@example.com');
+    await tester.enterText(find.byKey(const Key('password')), 'demo password');
+    await tester.tap(find.byKey(const Key('sign-in')));
+    // Not pumpAndSettle: the progress bar of the profile never settles.
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+    await tap(tester, find.byKey(const Key('sign-out')));
+    late.complete();
+    await tester.pumpAndSettle();
+    expect(server.count('200 GET /api/v1/users/me'), 1);
+    expect(server.count('200 GET /api/v1/config'), 1);
+    expect(tester.takeException(), isNull);
+    expect(find.byKey(const Key('sign-in')), findsOneWidget);
+    expect(userBox.isEmpty, isTrue);
+  });
 
   testWidgets('a link opens its page after signing in', (tester) async {
     await start(tester, at: '/name');
