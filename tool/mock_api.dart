@@ -49,7 +49,7 @@ class MockApi {
           _rotate(token),
         ('GET /api/v1/users/me', _) => _me(bearer, (user) => user),
         ('PUT /api/v1/users/me', {'display_name': final String name})
-            when name.trim().isNotEmpty && name.length <= 80 =>
+            when name.trim().isNotEmpty && name.runes.length <= 80 =>
           _me(bearer, (user) => user..displayName = name),
         ('PUT /api/v1/users/me', _) => _error(422, 'display_name'),
         ('GET /api/v1/config', _) => (status: 200, body: {...config}),
@@ -142,9 +142,8 @@ Future<void> main(List<String> arguments) async {
     option('port', 8080),
   );
   stdout.writeln('http://localhost:${server.port}');
-  await for (final request in server) {
-    await _serve(api, request);
-  }
+  // Not one after the other: a client that stalls must not stop the rest.
+  server.listen((request) => _serve(api, request));
 }
 
 Future<void> _serve(MockApi api, HttpRequest request) async {
@@ -168,8 +167,9 @@ Future<void> _serve(MockApi api, HttpRequest request) async {
       bearer: request.headers.value('authorization')?.split(' ').last,
       body: text.isEmpty ? null : jsonDecode(text),
     );
-  } on FormatException {
-    reply = (status: 400, body: {'error': 'not JSON'});
+  } on Exception catch (e) {
+    // Not JSON, or a client that left halfway.
+    reply = (status: 400, body: {'error': '$e'});
   }
   stdout.writeln('${reply.status} ${request.method} $path');
   response
